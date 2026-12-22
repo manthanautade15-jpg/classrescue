@@ -488,16 +488,21 @@ app.post('/api/notifications/generate', (req, res) => {
   }
 });
 
-// Serve built frontend in production
-const distPath = path.join(__dirname, '..', 'dist');
-if (fs.existsSync(distPath)) {
-  app.use(express.static(distPath));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/')) return next();
-    res.sendFile(path.join(distPath, 'index.html'));
+// Serve built frontend in standalone Node production mode (Vercel serves dist via CDN)
+if (!process.env.VERCEL) {
+  const distPath = path.join(__dirname, '..', 'dist');
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, () => {
+    console.log(`ClassRescue API running on http://localhost:${PORT}`);
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`ClassRescue API running on http://localhost:${PORT}`);
-});
+export default app;
+

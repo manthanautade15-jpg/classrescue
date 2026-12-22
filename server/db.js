@@ -10,7 +10,9 @@ import {
 } from './constants.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const defaultDbPath = path.join(__dirname, '..', 'data', 'classrescue.db');
+const defaultDbPath = process.env.VERCEL
+  ? path.join('/tmp', 'classrescue.db')
+  : path.join(__dirname, '..', 'data', 'classrescue.db');
 
 let dbInstance = null;
 
@@ -23,10 +25,16 @@ function ensureDir(filePath) {
 
 export function initDatabase(customPath = null) {
   const dbPath = customPath || process.env.DB_PATH || defaultDbPath;
-  if (dbPath !== ':memory:') {
-    ensureDir(dbPath);
+  let db;
+  try {
+    if (dbPath !== ':memory:') {
+      ensureDir(dbPath);
+    }
+    db = new DatabaseSync(dbPath);
+  } catch (err) {
+    console.warn(`SQLite file open failed at ${dbPath}; falling back to :memory:.`, err.message);
+    db = new DatabaseSync(':memory:');
   }
-  const db = new DatabaseSync(dbPath);
 
   db.exec(`
     PRAGMA journal_mode = WAL;

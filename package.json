@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "ClassRescue - AI-Powered Smart Timetable Recovery System (AIgnite 2026, JSPM's RSCOE Pune)",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"node server/index.js\" \"vite\"",
     "dev:api": "node server/index.js",
